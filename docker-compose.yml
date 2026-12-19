@@ -1,29 +1,30 @@
 services:
-  mongo:
-    image: mongo:7
-    volumes:
-      - mongo-data:/data/db
-
   backend:
     build: ./backend
+    env_file: ./backend/.env   # MongoDB Atlas URI, DB_NAME, JWT_SECRET (not in git)
     environment:
-      MONGO_URL: mongodb://mongo:27017
-      DB_NAME: enroll_track
-      PORT: 5000
-      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
-    depends_on:
-      - mongo
-    ports:
-      - "5000:5000"
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}   # deploy.sh sets true (HTTPS only cookies)
+    restart: unless-stopped
 
   frontend:
-    build: ./frontend
-    environment:
-      API_PROXY_TARGET: http://backend:5000
+    build: ./frontend          # production build served by nginx, proxies /api to backend
+    restart: unless-stopped
     depends_on:
       - backend
+
+  caddy:
+    image: caddy:2-alpine      # HTTPS in front of everything
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data       # certificates — keep, or Let's Encrypt rate-limits re-issues
+    restart: unless-stopped
+    depends_on:
+      - frontend
     ports:
-      - "3000:3000"
+      - "80:80"
+      - "443:443"
 
 volumes:
-  mongo-data:
+  caddy-data:

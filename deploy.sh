@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Deploy LeadZ on an Ubuntu EC2 host. Safe to re-run: first run installs, later runs update.
 #   On the server:  bash deploy.sh
-#   From your PC:   ssh -i key.pem ubuntu@13.233.246.1 'bash -s' < deploy.sh
+#   From your PC:   ssh -i key.pem ubuntu@3.7.123.101 'bash -s' < deploy.sh
 set -euo pipefail
 
 REPO="${REPO:-https://github.com/hemanth-ekluvya/enroll-track.git}"
 BRANCH="${BRANCH:-main}"
 DIR="$HOME/enroll-track"
-PUBLIC_IP="13.233.246.1"
+PUBLIC_IP="3.7.123.101"
+DOMAIN="leadz.sreducationalacademy.com"   # DNS A record must point to PUBLIC_IP
 
 # 2 GB swap: t3.small's 2 GB RAM is not enough for the frontend npm install.
 if ! swapon --show | grep -q /swapfile; then
@@ -36,18 +37,26 @@ else
 fi
 cd "$DIR"
 
-# Generate the JWT secret once; keep it on later deploys so users stay logged in.
-[ -f .env ] || echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
+# backend/.env holds the Atlas URI and JWT secret; it is not in git, so copy it up once:
+#   scp -i key.pem backend/.env ubuntu@3.7.123.101:~/enroll-track/backend/.env
+if [ ! -f backend/.env ]; then
+  echo "!! Missing $DIR/backend/.env — copy it from your PC with scp (see comment above), then re-run." >&2
+  exit 1
+fi
 
 echo ">> Building and starting containers"
+# Root .env (not in git) is read by docker compose, so manual `docker compose up` keeps HTTPS too.
+printf 'DOMAIN=%s\nCOOKIE_SECURE=true\n' "$DOMAIN" > .env
+
 sudo docker compose up -d --build --remove-orphans
 sudo docker image prune -f >/dev/null
 
 echo ">> Waiting for the app"
-for _ in $(seq 1 30); do
-  if curl -fs http://localhost:3000/api/ >/dev/null; then
+for _ in $(seq 1 40); do
+  # Checks nginx -> backend inside the stack; the certificate may still be issuing.
+  if sudo docker compose exec -T frontend wget -qO- http://127.0.0.1/api/ >/dev/null 2>&1; then
     sudo docker compose ps
-    echo ">> LeadZ is live: http://$PUBLIC_IP:3000"
+    echo ">> LeadZ is live: https://$DOMAIN"
     exit 0
   fi
   sleep 3
