@@ -8,7 +8,6 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { apiPost } from "@/lib/api";
 import { beginSession } from "@/lib/session";
 import { ROLE_HOME, errorMessage } from "@/lib/constants";
-import { usePublicOrg } from "@/lib/hooks";
 import type { MessageResponse, UserSelf } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,15 +25,15 @@ const DEMO_USERS = [
   { label: "PRO", username: "pro@123" },
 ];
 
-export function AuthBrand({ orgName }: { orgName?: string }) {
+export function AuthBrand() {
   return (
     <div className="flex items-center gap-3">
-      <img src="/logo.svg" alt="" className="size-11 rounded-xl shadow-lg shadow-blue-900/30" />
+      <img src="/logo.svg" alt="leadZ logo" className="size-12 rounded-xl shadow-lg shadow-blue-900/30" />
       <div>
-        <p className="font-heading font-extrabold text-slate-900 text-lg leading-tight" data-testid="brand-name">
-          lead<span className="text-blue-700">Z</span>
+        <p className="font-heading font-extrabold text-slate-900 text-xl leading-tight tracking-tight" data-testid="brand-name">
+          lead<span className="text-[#B86E00] dark:text-[#F5A524]">Z</span>
         </p>
-        <p className="text-xs text-slate-500 leading-tight">{orgName ?? "Educare Group of Institutions"}</p>
+        <p className="text-sm text-slate-600 leading-tight">Admissions CRM</p>
       </div>
     </div>
   );
@@ -42,7 +41,6 @@ export function AuthBrand({ orgName }: { orgName?: string }) {
 
 export default function Login() {
   const navigate = useNavigate();
-  const { data: org } = usePublicOrg();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -84,18 +82,20 @@ export default function Login() {
     <div className="min-h-svh grid lg:grid-cols-[1.1fr_1fr] bg-background">
       <div className="relative hidden lg:block overflow-hidden">
         <img src={CAMPUS_IMG} alt="Campus" className="absolute inset-0 size-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0B1B3F]/95 via-[#1D3FAE]/85 to-[#0B1B3F]/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#081234]/80 via-[#081234]/88 to-[#060C22]/95" />
         <div className="relative z-10 h-full flex flex-col justify-between p-12 text-white">
           <div className="flex items-center gap-3">
-            <img src="/logo.svg" alt="leadZ" className="size-11 rounded-xl ring-1 ring-white/20" />
-            <p className="font-heading font-bold text-lg">{org?.org_name ?? "Educare Group of Institutions"}</p>
+            <img src="/logo.svg" alt="" className="size-12 rounded-xl ring-1 ring-white/20" />
+            <p className="font-heading font-extrabold text-2xl tracking-tight text-white">
+              lead<span className="text-[#F5A524]">Z</span>
+            </p>
           </div>
           <div className="max-w-lg">
-            <p className="text-amber-500 text-sm font-semibold tracking-[0.18em] uppercase">leadZ · Admissions CRM</p>
-            <h1 className="mt-3 text-4xl xl:text-5xl font-extrabold leading-[1.1] tracking-tight">
+            <p className="text-[#F5A524] text-sm font-bold tracking-[0.2em] uppercase">Admissions CRM</p>
+            <h1 className="mt-4 text-4xl xl:text-5xl font-extrabold leading-[1.08] tracking-tight text-white">
               Every enquiry, every follow-up, every admission — in one place.
             </h1>
-            <p className="mt-5 text-blue-100/90 leading-relaxed">
+            <p className="mt-5 text-lg text-[#D3DBF2] leading-relaxed">
               PROs track leads from first call to final payment. Zone admins see live conversion across every school and college.
             </p>
           </div>
@@ -105,9 +105,9 @@ export default function Login() {
               ["Verified", "payment tracking"],
               ["Role-based", "secure access"],
             ].map(([a, b]) => (
-              <div key={a} className="rounded-xl bg-white/10 border border-white/15 backdrop-blur px-4 py-3">
-                <p className="font-heading font-bold">{a}</p>
-                <p className="text-xs text-blue-100/80">{b}</p>
+              <div key={a} className="rounded-xl bg-white/10 border border-white/20 backdrop-blur px-4 py-3">
+                <p className="font-heading font-bold text-white">{a}</p>
+                <p className="text-sm text-[#C9D2EC]">{b}</p>
               </div>
             ))}
           </div>
@@ -117,10 +117,10 @@ export default function Login() {
       <div className="relative flex items-center justify-center p-5 sm:p-10">
         <ThemeToggle className="absolute top-4 right-4" />
         <div className="w-full max-w-[420px]">
-          <AuthBrand orgName={org?.org_name} />
+          <AuthBrand />
           <div className="mt-8 bg-card border border-slate-200 rounded-2xl shadow-[0_10px_40px_-12px_rgba(15,23,42,0.18)] p-6 sm:p-8 animate-fade-up">
             <h2 className="text-2xl font-bold text-slate-900" data-testid="login-title">Sign in to your account</h2>
-            <p className="text-sm text-slate-500 mt-1">Use the credentials issued by your administrator.</p>
+            <p className="text-sm text-slate-600 mt-1">Use the credentials issued by your administrator.</p>
 
             <form onSubmit={submit} className="mt-6 space-y-4" data-testid="login-form" noValidate>
               <div>
@@ -184,7 +184,7 @@ export default function Login() {
             </form>
 
             <div className="mt-5">
-              <p className="text-[11px] uppercase tracking-wider text-slate-400 font-medium mb-2 flex items-center gap-1">
+              <p className="text-xs uppercase tracking-wider text-slate-600 font-semibold mb-2 flex items-center gap-1">
                 <ShieldCheck className="size-3" /> Demo accounts (fills username)
               </p>
               <div className="flex flex-wrap gap-2">
@@ -196,7 +196,7 @@ export default function Login() {
                       setUsername(d.username);
                       setError("");
                     }}
-                    className="rounded-full border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-800 px-3 py-1 text-xs font-medium text-slate-600 transition-colors"
+                    className="rounded-full border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-800 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors"
                     data-testid={`login-demo-${d.label.toLowerCase().replace(" ", "-")}`}
                   >
                     {d.label}
@@ -206,7 +206,7 @@ export default function Login() {
             </div>
 
             <div className="mt-6 pt-6 border-t border-slate-100">
-              <p className="text-sm text-slate-500 text-center mb-3">New PRO or staff member?</p>
+              <p className="text-sm text-slate-600 text-center mb-3">New PRO or staff member?</p>
               <Button
                 variant="outline"
                 className="w-full h-11 border-blue-200 text-blue-800 hover:bg-blue-50"
@@ -217,7 +217,7 @@ export default function Login() {
               </Button>
             </div>
           </div>
-          <p className="text-center text-xs text-slate-400 mt-6">
+          <p className="text-center text-xs text-slate-600 mt-6">
             Protected system · All activity is audit-logged ·{" "}
             <Link to="/register" className="hover:underline">Request access</Link>
           </p>

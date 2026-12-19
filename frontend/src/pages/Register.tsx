@@ -101,7 +101,7 @@ export default function Register() {
     <div className="min-h-svh bg-background py-8 px-4 sm:px-6">
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between">
-          <AuthBrand orgName={org?.org_name} />
+          <AuthBrand />
           <div className="flex items-center gap-3">
             <Link to="/login" className="text-sm font-medium text-blue-700 hover:underline inline-flex items-center gap-1" data-testid="register-login-link">
               <ArrowLeft className="size-4" /> Back to login
