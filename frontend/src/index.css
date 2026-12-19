@@ -11,12 +11,15 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+    --color-sidebar-box: var(--sidebar-box);
+    --color-sidebar-label: var(--sidebar-label);
+    --color-total-card: var(--total-card);
     --font-heading: 'Manrope Variable', sans-serif;
     --font-sans: 'IBM Plex Sans', sans-serif;
     --font-mono: 'JetBrains Mono Variable', monospace;
-    --color-navy: #0B192C;
-    --color-brand: #1E3A8A;
-    --color-royal: #2563EB;
+    --color-navy: #0B1B3F;
+    --color-brand: #1D3FAE;
+    --color-royal: #1D3FAE;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -63,73 +66,214 @@
     to { opacity: 1; transform: translateY(0); }
 }
 
+/* ==========================================================================
+   AdmitPulse palette. Light values in :root, dark in .dark.
+   The slate / blue / status-hue scales below are remapped to the palette so every
+   existing `text-slate-500`, `bg-blue-50`, ... class follows the theme without edits.
+   ========================================================================== */
+
+@theme {
+    /* Neutrals (light) — page bg, chips, borders, bars, headings, secondary, main text */
+    --color-slate-50: #F4F6FB;
+    --color-slate-100: #EEF1F8;
+    --color-slate-200: #E0E5F0;
+    --color-slate-300: #D2D9E8;
+    --color-slate-400: #929BB2;
+    --color-slate-500: #56607A;
+    --color-slate-600: #48526C;
+    --color-slate-700: #333D58;
+    --color-slate-800: #222B45;
+    --color-slate-900: #141C33;
+    --color-slate-950: #0B1226;
+
+    /* Royal blue (light) — 50 tint for icon boxes, 600-800 buttons / icon & tag text */
+    --color-blue-50: #E4EAFB;
+    --color-blue-100: #D4DDF8;
+    --color-blue-200: #B7C6F1;
+    --color-blue-300: #8FA5E6;
+    --color-blue-400: #5E7CD6;
+    --color-blue-500: #3557C4;
+    --color-blue-600: #1D3FAE;
+    --color-blue-700: #1D3FAE;
+    --color-blue-800: #1D3FAE;
+    --color-blue-900: #142F87;
+    --color-blue-950: #0B1B3F;
+
+    /* Growth green / lost red / amber accent (light) */
+    --color-emerald-500: #22A564;
+    --color-emerald-600: #1F9254;
+    --color-emerald-700: #1F9254;
+    --color-rose-500: #D0574A;
+    --color-rose-600: #D0574A;
+    --color-rose-700: #B94639;
+    --color-red-500: #D0574A;
+    --color-red-600: #D0574A;
+    --color-red-700: #B94639;
+    --color-amber-500: #F5A524;
+
+    --color-on-amber: #141C33;
+}
+
 :root {
-    --background: #F8FAFC;
-    --foreground: #0F172A;
+    --background: #F4F6FB;
+    --foreground: #141C33;
     --card: #FFFFFF;
-    --card-foreground: #0F172A;
+    --card-foreground: #141C33;
     --popover: #FFFFFF;
-    --popover-foreground: #0F172A;
-    --primary: #1E3A8A;
+    --popover-foreground: #141C33;
+    --primary: #1D3FAE;
     --primary-foreground: #FFFFFF;
-    --secondary: #F1F5F9;
-    --secondary-foreground: #0F172A;
-    --muted: #F1F5F9;
-    --muted-foreground: #64748B;
-    --accent: #EFF6FF;
-    --accent-foreground: #1E3A8A;
-    --destructive: #DC2626;
-    --border: #E2E8F0;
-    --input: #CBD5E1;
-    --ring: #2563EB;
-    --chart-1: #1E3A8A;
-    --chart-2: #2563EB;
-    --chart-3: #16A34A;
-    --chart-4: #EA580C;
-    --chart-5: #7C3AED;
+    --secondary: #EEF1F8;
+    --secondary-foreground: #141C33;
+    --muted: #EEF1F8;
+    --muted-foreground: #56607A;
+    --accent: #E4EAFB;
+    --accent-foreground: #1D3FAE;
+    --destructive: #D0574A;
+    --border: #E0E5F0;
+    --input: #D2D9E8;
+    --ring: #1D3FAE;
+    --chart-1: #1D3FAE;
+    --chart-2: #D2D9E8;
+    --chart-3: #1F9254;
+    --chart-4: #F5A524;
+    --chart-5: #D0574A;
     --radius: 0.625rem;
-    --sidebar: #0B192C;
-    --sidebar-foreground: #F8FAFC;
-    --sidebar-primary: #2563EB;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #1E293B;
-    --sidebar-accent-foreground: #F8FAFC;
-    --sidebar-border: #1E293B;
-    --sidebar-ring: #60A5FA;
+    --sidebar: #0B1B3F;
+    --sidebar-foreground: #C2CCE4;
+    --sidebar-primary: #F5A524;
+    --sidebar-primary-foreground: #141C33;
+    --sidebar-accent: #132552;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: #1B2C55;
+    --sidebar-ring: #F5A524;
+    --sidebar-box: #132552;
+    --sidebar-label: #7684A6;
+    --total-card: #1D3FAE;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    color-scheme: dark;
+    --background: #070D1C;
+    --foreground: #E8EDF8;
+    --card: #0F1830;
+    --card-foreground: #E8EDF8;
+    --popover: #0F1830;
+    --popover-foreground: #E8EDF8;
+    --primary: #4F72F0;
+    --primary-foreground: #FFFFFF;
+    --secondary: #152039;
+    --secondary-foreground: #E8EDF8;
+    --muted: #152039;
+    --muted-foreground: #A3AECB;
+    --accent: #1A2A5C;
+    --accent-foreground: #9DB2FF;
+    --destructive: #F27A6E;
+    --border: #1E2A4A;
+    --input: #26365F;
+    --ring: #4F72F0;
+    --chart-1: #4F72F0;
+    --chart-2: #26365F;
+    --chart-3: #4ADE80;
+    --chart-4: #F5A524;
+    --chart-5: #F27A6E;
+    --sidebar: #050B18;
+    --sidebar-foreground: #B4C0DE;
+    --sidebar-primary: #F5A524;
+    --sidebar-primary-foreground: #141C33;
+    --sidebar-accent: #0E1836;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: #16224A;
+    --sidebar-ring: #F5A524;
+    --sidebar-box: #0E1836;
+    --sidebar-label: #66739A;
+    --total-card: #2447C8;
+
+    /* Neutrals (dark): low numbers are surfaces/borders, high numbers are text */
+    --color-slate-50: #111B35;
+    --color-slate-100: #152039;
+    --color-slate-200: #1E2A4A;
+    --color-slate-300: #26365F;
+    --color-slate-400: #6B7796;
+    --color-slate-500: #A3AECB;
+    --color-slate-600: #B4BED8;
+    --color-slate-700: #C8D0E4;
+    --color-slate-800: #DAE0EF;
+    --color-slate-900: #E8EDF8;
+    --color-slate-950: #F3F6FC;
+
+    --color-blue-50: #1A2A5C;
+    --color-blue-100: #1F3370;
+    --color-blue-200: #2A4290;
+    --color-blue-300: #3D58B5;
+    --color-blue-400: #6F8CF5;
+    --color-blue-500: #4F72F0;
+    --color-blue-600: #4F72F0;
+    --color-blue-700: #6F8CF5;
+    --color-blue-800: #9DB2FF;
+    --color-blue-900: #B8C8FF;
+    --color-blue-950: #050B18;
+
+    /* Status hues (dark): tinted surfaces for -50/-100/-200, light text for -700/-800/-900 */
+    --color-emerald-50: #0F2A22;
+    --color-emerald-100: #12352A;
+    --color-emerald-200: #1A4A39;
+    --color-emerald-500: #4ADE80;
+    --color-emerald-600: #4ADE80;
+    --color-emerald-700: #4ADE80;
+    --color-emerald-800: #86EFAC;
+    --color-emerald-900: #BBF7D0;
+    --color-red-50: #2E1620;
+    --color-red-100: #3A1A24;
+    --color-red-200: #55242D;
+    --color-red-300: #7A3A40;
+    --color-red-500: #F27A6E;
+    --color-red-600: #F27A6E;
+    --color-red-700: #F27A6E;
+    --color-red-800: #F8A59C;
+    --color-rose-50: #2E1620;
+    --color-rose-100: #3A1A24;
+    --color-rose-200: #55242D;
+    --color-rose-300: #7A3A40;
+    --color-rose-500: #F27A6E;
+    --color-rose-700: #F27A6E;
+    --color-rose-800: #F8A59C;
+    --color-amber-50: #2A2210;
+    --color-amber-100: #3A2E12;
+    --color-amber-200: #554217;
+    --color-amber-700: #F5C062;
+    --color-amber-800: #F8D28A;
+    --color-orange-50: #2C1C12;
+    --color-orange-100: #3A2414;
+    --color-orange-200: #55331B;
+    --color-orange-300: #7A4A26;
+    --color-orange-700: #FDA769;
+    --color-orange-800: #FDBA8C;
+    --color-orange-900: #FED7AA;
+    --color-violet-50: #221A40;
+    --color-violet-100: #2A2050;
+    --color-violet-200: #3A2D6E;
+    --color-violet-700: #C4B5FD;
+    --color-violet-800: #DDD6FE;
+    --color-sky-50: #0E2436;
+    --color-sky-100: #11304A;
+    --color-sky-200: #18405F;
+    --color-sky-700: #7DD3FC;
+    --color-sky-800: #BAE6FD;
+}
+
+/* OSM tiles have no dark style; invert them so maps sit in the dark theme. */
+.dark .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+.dark .leaflet-container {
+    background: #0F1830;
+}
+.dark .leaflet-tooltip,
+.dark .leaflet-bar a {
+    background: #0F1830;
+    color: #E8EDF8;
+    border-color: #1E2A4A;
 }
 
 @layer base {

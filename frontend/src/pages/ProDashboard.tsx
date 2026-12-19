@@ -22,7 +22,7 @@ export default function ProDashboard() {
         title={`Good day, ${me.full_name.split(" ")[0]}`}
         subtitle={`${me.institution_names.join(" · ") || "No institution assigned"}`}
         actions={
-          <Button onClick={() => navigate("/pro/leads/new")} className="bg-blue-800 hover:bg-blue-900" data-testid="dashboard-add-lead-button">
+          <Button onClick={() => navigate("/pro/leads/new")} className="bg-primary hover:bg-primary/90" data-testid="dashboard-add-lead-button">
             <Plus className="size-4" /> Add New Lead
           </Button>
         }
@@ -46,7 +46,7 @@ export default function ProDashboard() {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4" data-testid="pro-summary-cards">
-        <StatCard testid="stat-total-leads" title="Total Leads" value={v(data?.total)} icon={UsersRound} tone="navy" hint={data ? `${data.lost} marked lost` : undefined} />
+        <StatCard testid="stat-total-leads" title="Total Leads" value={v(data?.total)} icon={UsersRound} tone="total" hint={data ? `${data.lost} marked lost` : undefined} />
         <StatCard testid="stat-not-initiated" title="Not Initiated" value={v(data?.not_initiated)} icon={CircleDashed} tone="slate" share={pct(data?.not_initiated ?? 0)} onClick={() => navigate("/pro/leads?status=not_initiated")} />
         <StatCard testid="stat-contacted" title="Contacted" value={v(data?.contacted)} icon={PhoneCall} tone="sky" share={pct(data?.contacted ?? 0)} onClick={() => navigate("/pro/leads?status=contacted")} />
         <StatCard testid="stat-interested" title="Interested" value={v(data?.interested)} icon={Heart} tone="violet" share={pct(data?.interested ?? 0)} onClick={() => navigate("/pro/leads?status=interested")} />

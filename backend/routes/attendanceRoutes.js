@@ -181,11 +181,14 @@ router.post(
   "/check-out",
   asyncHandler(async (req, res) => {
     const user = requireRole("pro")(await getCurrentUser(req));
-    const fix = parseFix(req.body);
     const open = await db
       .collection("attendance")
       .findOne({ pro_id: user.id, status: "live" }, { projection: { id: 1, last_point: 1 } });
     if (!open) throw new HttpError(409, "You are not checked in.");
+    // No position sent (device couldn't get one) -> close at the last known point rather than
+    // leaving the PRO stuck on duty. A position that IS sent must still be valid.
+    const sent = req.body && req.body.lat !== undefined && req.body.lat !== null;
+    const fix = sent ? parseFix(req.body) : { ...open.last_point, at: new Date(), estimated: true };
     await db.collection("attendance").updateOne(
       { id: open.id, status: "live" },
       {
@@ -195,7 +198,7 @@ router.post(
       },
     );
     labelLater(open.id, "check_out_address", fix);
-    await writeAudit("attendance_check_out", user, "attendance", open.id, `Checked out at ${fix.lat.toFixed(5)}, ${fix.lng.toFixed(5)}`);
+    await writeAudit("attendance_check_out", user, "attendance", open.id, `Checked out at ${fix.lat.toFixed(5)}, ${fix.lng.toFixed(5)}${sent ? "" : " (last known position)"}`);
     const doc = await db.collection("attendance").findOne({ id: open.id }, { projection: { points: 0 } });
     res.json(out(doc));
   }),

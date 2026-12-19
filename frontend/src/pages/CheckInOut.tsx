@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, LogIn, LogOut, MapPin, MapPinOff } from "lucide-react";
 import { apiGet } from "@/lib/api";
 import type { AttendanceOut } from "@/lib/types";
 import { PageHeader } from "@/components/common";
 import {
+  CheckOutConfirmDialog,
   LocationRequiredDialog,
   formatDuration,
   formatKm,
@@ -32,6 +33,7 @@ export default function CheckInOut() {
 
   const locationOn = location.state === "on";
   const busy = checkIn.isPending || checkOut.isPending;
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
     <div>
@@ -40,7 +42,7 @@ export default function CheckInOut() {
       <div
         className={cn(
           "rounded-xl border px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
-          live ? "bg-emerald-50 border-emerald-200" : "bg-white",
+          live ? "bg-emerald-50 border-emerald-200" : "bg-card",
         )}
         data-testid="checkin-banner"
       >
@@ -76,7 +78,7 @@ export default function CheckInOut() {
         </div>
 
         {live ? (
-          <Button onClick={() => checkOut.mutate()} disabled={busy} className="h-11 px-5 bg-emerald-600 hover:bg-emerald-700" data-testid="check-out-button">
+          <Button onClick={() => setConfirmOpen(true)} disabled={busy} className="h-11 px-5 bg-emerald-600 hover:bg-emerald-700" data-testid="check-out-button">
             {checkOut.isPending ? <Loader2 className="size-4 animate-spin" /> : <LogOut className="size-4" />} Check Out
           </Button>
         ) : (
@@ -93,7 +95,7 @@ export default function CheckInOut() {
       </div>
 
       <h2 className="font-semibold text-slate-900 mt-8 mb-3">My Attendance</h2>
-      <div className="rounded-xl border bg-white overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -123,6 +125,16 @@ export default function CheckInOut() {
         </Table>
       </div>
 
+      <CheckOutConfirmDialog
+        open={confirmOpen && live}
+        onOpenChange={setConfirmOpen}
+        session={current.data ?? null}
+        busy={busy}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          checkOut.mutate();
+        }}
+      />
       <LocationRequiredDialog
         problem={problem}
         retrying={location.state === "checking"}

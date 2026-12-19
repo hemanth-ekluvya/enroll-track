@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleMarker, Polyline, Tooltip } from "react-leaflet";
+import { Marker, Polyline, Tooltip } from "react-leaflet";
 import { toast } from "sonner";
-import { Loader2, MapPinOff } from "lucide-react";
+import { Loader2, LogIn, LogOut, MapPinOff } from "lucide-react";
 import { apiGet, apiPost } from "@/lib/api";
 import { errorMessage, formatDate } from "@/lib/constants";
 import type { AttendanceDetail, AttendanceOut } from "@/lib/types";
-import { FitBounds, OsmMap } from "@/components/OsmMap";
+import { FitBounds, OsmMap, pinIcon } from "@/components/OsmMap";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -79,16 +79,44 @@ export interface Fix {
 const fixOf = (p: GeolocationPosition): Fix => ({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy });
 
 /** One fresh GPS fix, or a GeoError saying why there isn't one. */
-export function getFix(): Promise<Fix> {
-  if (!window.isSecureContext) return Promise.reject(new GeoError("insecure"));
-  if (!("geolocation" in navigator)) return Promise.reject(new GeoError("unsupported"));
+// Last position seen by anyone on this page (tracker, status check, check-in), so check-in/out
+// can answer instantly instead of waiting on a new reading.
+const RECENT_MS = 60_000;
+let lastFix: { fix: Fix; at: number } | null = null;
+function rememberFix(fix: Fix) {
+  lastFix = { fix, at: Date.now() };
+}
+
+function readPosition(options: PositionOptions): Promise<Fix> {
   return new Promise((resolve, reject) =>
     navigator.geolocation.getCurrentPosition(
-      (p) => resolve(fixOf(p)),
+      (p) => {
+        const fix = fixOf(p);
+        rememberFix(fix);
+        resolve(fix);
+      },
       (e) => reject(new GeoError(problemOf(e))),
-      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
+      options,
     ),
   );
+}
+
+/**
+ * A usable position, fast: one from the last minute if we have it, else Wi-Fi/network
+ * positioning (a second or two), and only then GPS. High-accuracy-first was the slow path:
+ * laptops have no GPS and a phone's GPS cold start can take most of a minute.
+ * The background tracker keeps refining with GPS once the PRO is checked in.
+ */
+export async function getFix(): Promise<Fix> {
+  if (!window.isSecureContext) throw new GeoError("insecure");
+  if (!("geolocation" in navigator)) throw new GeoError("unsupported");
+  if (lastFix && Date.now() - lastFix.at < RECENT_MS) return lastFix.fix;
+  try {
+    return await readPosition({ enableHighAccuracy: false, maximumAge: RECENT_MS, timeout: 8_000 });
+  } catch (e) {
+    if (!(e instanceof GeoError) || e.problem !== "timeout") throw e;
+    return readPosition({ enableHighAccuracy: true, maximumAge: RECENT_MS, timeout: 15_000 });
+  }
 }
 
 /** The "turn on location" popup. */
@@ -135,7 +163,7 @@ export function LocationRequiredDialog({
 export function useLocationStatus(enabled = true) {
   const [state, setState] = useState<"checking" | "on" | GeoProblem>("checking");
   const recheck = useCallback(async () => {
-    setState("checking");
+    setState((prev) => (prev === "on" ? prev : "checking"));
     try {
       await getFix();
       setState("on");
@@ -200,9 +228,14 @@ export function useCheckInOut() {
     onError,
   });
   const checkOut = useMutation({
-    mutationFn: async () => apiPost<AttendanceOut>("/attendance/check-out", await getFix()),
-    onSuccess: () => {
-      toast.success("Checked out. Location sharing stopped.");
+    // Ending a shift must not depend on GPS: without a fresh position the server uses the last known one.
+    mutationFn: async () => {
+      const fix = await getFix().catch(() => null);
+      await apiPost<AttendanceOut>("/attendance/check-out", fix ?? {});
+      return fix !== null;
+    },
+    onSuccess: (located) => {
+      toast.success(located ? "Checked out successfully." : "Checked out at your last known location.");
       setProblem(null);
       return done();
     },
@@ -237,6 +270,7 @@ export function AttendanceTracker() {
       (p) => {
         const first = !latest.current;
         latest.current = fixOf(p);
+        rememberFix(latest.current);
         setProblem(null);
         if (first) send();
       },
@@ -341,16 +375,16 @@ export function RouteMapDialog({ sessionId, onClose }: { sessionId: string | nul
           {s && (
             <OsmMap>
               <FitBounds points={pts} fitKey={`${s.id}:${pts.length === 0 ? 0 : 1}`} maxZoom={16} />
-              {pts.length > 1 && <Polyline positions={pts} pathOptions={{ color: "#2563EB", weight: 4, opacity: 0.8 }} />}
+              {pts.length > 1 && <Polyline positions={pts} pathOptions={{ color: "#1D3FAE", weight: 4, opacity: 0.8 }} />}
               {pts.length > 0 && (
-                <CircleMarker center={pts[0]} radius={8} pathOptions={{ color: "#fff", weight: 2, fillColor: "#10B981", fillOpacity: 1 }}>
-                  <Tooltip>Check-in · {formatTime(s.check_in_at)}</Tooltip>
-                </CircleMarker>
+                <Marker position={pts[0]} icon={pinIcon("#1F9254", 30)} alt="Check-in point">
+                  <Tooltip direction="top">Check-in · {formatTime(s.check_in_at)}</Tooltip>
+                </Marker>
               )}
               {pts.length > 1 && (
-                <CircleMarker center={pts[pts.length - 1]} radius={8} pathOptions={{ color: "#fff", weight: 2, fillColor: "#EF4444", fillOpacity: 1 }}>
-                  <Tooltip>{isLive ? `Now · last seen ${formatTime(s.last_point.at)}` : `Check-out · ${formatTime(s.check_out_at)}`}</Tooltip>
-                </CircleMarker>
+                <Marker position={pts[pts.length - 1]} icon={pinIcon("#D0574A", 30)} alt={isLive ? "Current position" : "Check-out point"} zIndexOffset={1000}>
+                  <Tooltip direction="top">{isLive ? `Now · last seen ${formatTime(s.last_point.at)}` : `Check-out · ${formatTime(s.check_out_at)}`}</Tooltip>
+                </Marker>
               )}
             </OsmMap>
           )}
@@ -379,6 +413,125 @@ export function RouteMapDialog({ sessionId, onClose }: { sessionId: string | nul
           </div>
         )}
         {q.isError && <p className="text-sm text-red-600">{errorMessage(q.error)}</p>}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * Header button for PROs: Check In when off duty, Check Out (with start time) while live.
+ * Takes a fresh GPS fix on click; with location off it opens the "turn on location" popup instead.
+ */
+export function HeaderCheckIn() {
+  const { data: session, isLoading } = useCurrentSession();
+  const { checkIn, checkOut, problem, setProblem } = useCheckInOut();
+  const live = session?.status === "live";
+  const busy = checkIn.isPending || checkOut.isPending;
+  const run = () => (live ? checkOut.mutate() : checkIn.mutate());
+  // Checking out ends the shift and stops tracking, so the header asks first; checking in doesn't.
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  return (
+    <>
+      <Button
+        onClick={live ? () => setConfirmOpen(true) : run}
+        disabled={busy || isLoading}
+        data-testid="header-check-in-button"
+        title={live && session ? `Checked in since ${formatTime(session.check_in_at)} — click to check out` : "Check in to start your day"}
+        className={cn(
+          "h-10 px-3 sm:px-4 gap-2",
+          live
+            ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+            : "bg-amber-500 text-on-amber hover:bg-amber-500/90 font-semibold",
+        )}
+      >
+        {busy ? (
+          <Loader2 className="size-4 animate-spin" />
+        ) : live ? (
+          <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+        ) : (
+          <LogIn className="size-4" />
+        )}
+        <span className="hidden sm:inline">
+          {live && session ? `Checked in · ${formatTime(session.check_in_at)}` : "Check In"}
+        </span>
+        {live && <LogOut className="size-4 opacity-70" />}
+      </Button>
+      <CheckOutConfirmDialog
+        open={confirmOpen && live}
+        onOpenChange={setConfirmOpen}
+        session={session ?? null}
+        busy={busy}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          checkOut.mutate();
+        }}
+      />
+      <LocationRequiredDialog
+        problem={problem}
+        retrying={busy}
+        onClose={() => setProblem(null)}
+        onRetry={() => {
+          setProblem(null);
+          run(); // retrying an already-confirmed check-out doesn't ask again
+        }}
+      />
+    </>
+  );
+}
+
+/** "Check out now?" — shared by the header button and the Check In/Out page. */
+export function CheckOutConfirmDialog({
+  open,
+  onOpenChange,
+  session,
+  busy,
+  onConfirm,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  session: AttendanceOut | null;
+  busy: boolean;
+  onConfirm: () => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md" data-testid="check-out-confirm-dialog">
+        <DialogHeader>
+          <DialogTitle>Check out now?</DialogTitle>
+          <DialogDescription>
+            This ends your shift and stops sharing your location. You'll need to check in again to start a new session.
+          </DialogDescription>
+        </DialogHeader>
+        {session && (
+          <dl className="grid grid-cols-3 gap-3 rounded-lg border bg-slate-50 px-4 py-3 text-sm">
+            <div>
+              <dt className="text-xs text-slate-500">Checked in</dt>
+              <dd className="font-semibold text-slate-900">{formatTime(session.check_in_at)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-slate-500">On duty</dt>
+              <dd className="font-semibold text-slate-900">{formatDuration(session.check_in_at, new Date().toISOString())}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-slate-500">Travelled</dt>
+              <dd className="font-semibold text-slate-900">{formatKm(session.distance_m)}</dd>
+            </div>
+          </dl>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} data-testid="check-out-cancel">
+            Stay checked in
+          </Button>
+          <Button
+            variant="destructive"
+            disabled={busy}
+            onClick={onConfirm}
+            data-testid="check-out-confirm"
+          >
+            <LogOut className="size-4" /> Check Out
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

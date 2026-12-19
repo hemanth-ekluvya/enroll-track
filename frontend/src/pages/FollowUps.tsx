@@ -66,11 +66,11 @@ export default function FollowUps() {
       <div className="mt-5 flex items-center gap-3">
         <div className="relative flex-1 max-w-md">
           <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <Input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search student or phone" className="pl-9 bg-white" data-testid="followups-search-input" />
+          <Input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search student or phone" className="pl-9 bg-card" data-testid="followups-search-input" />
         </div>
       </div>
 
-      <div className="mt-4 bg-white border border-slate-200 rounded-xl overflow-hidden" data-testid="followups-list">
+      <div className="mt-4 bg-card border border-slate-200 rounded-xl overflow-hidden" data-testid="followups-list">
         {isLoading ? (
           <div className="h-48 animate-pulse" />
         ) : !data || data.items.length === 0 ? (

@@ -158,7 +158,7 @@ export function StatusUpdateDialog({
               mutation.mutate();
             }}
             data-testid="status-update-submit-button"
-            className="bg-blue-800 hover:bg-blue-900"
+            className="bg-primary hover:bg-primary/90"
           >
             {mutation.isPending && <Loader2 className="size-4 animate-spin" />} Save status
           </Button>
@@ -292,7 +292,7 @@ export function PaymentDialog({
         <FieldError message={error} testid="payment-error" />
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} data-testid="payment-cancel-button">Cancel</Button>
-          <Button onClick={submit} disabled={mutation.isPending} data-testid="payment-submit-button" className="bg-blue-800 hover:bg-blue-900">
+          <Button onClick={submit} disabled={mutation.isPending} data-testid="payment-submit-button" className="bg-primary hover:bg-primary/90">
             {mutation.isPending && <Loader2 className="size-4 animate-spin" />} Record payment
           </Button>
         </DialogFooter>
@@ -370,7 +370,7 @@ export function FollowUpDialog({
               mutation.mutate(form);
             }}
             data-testid="followup-submit-button"
-            className="bg-blue-800 hover:bg-blue-900"
+            className="bg-primary hover:bg-primary/90"
           >
             {mutation.isPending && <Loader2 className="size-4 animate-spin" />} Save follow-up
           </Button>

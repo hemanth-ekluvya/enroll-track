@@ -33,7 +33,7 @@ function SettingsForm({ initial }: { initial: AppSettings }) {
           <Checkbox checked={s.registration_open} onCheckedChange={(c) => setS({ ...s, registration_open: Boolean(c) })} data-testid="settings-registration-open-checkbox" />
           <span><span className="block text-sm font-medium">Allow new user registrations</span><span className="block text-xs text-slate-500">The "Create New User" form on the login page.</span></span>
         </label>
-        <Button className="bg-blue-800 hover:bg-blue-900" disabled={save.isPending} onClick={() => save.mutate()} data-testid="settings-save-button">
+        <Button className="bg-primary hover:bg-primary/90" disabled={save.isPending} onClick={() => save.mutate()} data-testid="settings-save-button">
           {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save settings
         </Button>
       </div>
@@ -46,7 +46,7 @@ export function SettingsPage() {
   return (
     <div>
       <PageHeader title="System Settings" subtitle="Organisation-wide configuration. Changes are audit-logged." />
-      {data ? <SettingsForm initial={data} /> : <div className="h-64 bg-white border rounded-xl animate-pulse" />}
+      {data ? <SettingsForm initial={data} /> : <div className="h-64 bg-card border rounded-xl animate-pulse" />}
     </div>
   );
 }
@@ -60,9 +60,9 @@ export function AuditLogsPage() {
       <PageHeader title="Audit Logs" subtitle="Every sign-in, approval, status change, payment verification and export." />
       <div className="relative max-w-md mb-4">
         <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-        <Input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search user, action or details" className="pl-9 bg-white" data-testid="audit-search-input" />
+        <Input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search user, action or details" className="pl-9 bg-card" data-testid="audit-search-input" />
       </div>
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-card border border-slate-200 rounded-xl overflow-hidden">
         <Table data-testid="audit-table">
           <TableHeader className="bg-slate-50"><TableRow><TableHead>When</TableHead><TableHead>User</TableHead><TableHead>Action</TableHead><TableHead>Details</TableHead><TableHead>IP</TableHead></TableRow></TableHeader>
           <TableBody>

@@ -43,7 +43,7 @@ export function PaymentsTable({ defaultStatus = "" }: { defaultStatus?: string }
   const canVerify = me.role !== "pro";
   return (
     <div>
-      <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col md:flex-row gap-3 mb-4">
+      <div className="bg-card border border-slate-200 rounded-xl p-3 flex flex-col md:flex-row gap-3 mb-4">
         <div className="relative flex-1">
           <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search student or reference number" className="pl-9" data-testid="payments-search-input" />
@@ -53,10 +53,10 @@ export function PaymentsTable({ defaultStatus = "" }: { defaultStatus?: string }
         <SimpleSelect value={ptype || ALL} onChange={(v) => { setPtype(v === ALL ? "" : v); setPage(1); }} className="md:w-44" testid="payments-type-filter"
           options={[{ value: ALL, label: "All types" }, { value: "initial", label: "Initial" }, { value: "final", label: "Final" }]} />
       </div>
-      {isLoading ? <div className="h-48 bg-white border rounded-xl animate-pulse" /> : !data || data.items.length === 0 ? (
+      {isLoading ? <div className="h-48 bg-card border rounded-xl animate-pulse" /> : !data || data.items.length === 0 ? (
         <EmptyState title="No payments found" testid="payments-empty-state" />
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="bg-card border border-slate-200 rounded-xl overflow-hidden">
           <Table data-testid="payments-table">
             <TableHeader className="bg-slate-50"><TableRow>
               <TableHead>Student</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Amount</TableHead><TableHead>Date</TableHead><TableHead>Reference / Mode</TableHead><TableHead>Verification</TableHead><TableHead>Recorded by</TableHead><TableHead className="text-right">Actions</TableHead>
@@ -110,13 +110,13 @@ function Pipeline() {
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
         {[...STAGES, "lost" as const].map((s) => (
           <button key={s} onClick={() => { setStage(s); setPage(1); }} data-testid={`pipeline-stage-${s}`}
-            className={cn("rounded-xl border bg-white p-4 text-left transition-[border-color,box-shadow] duration-150 hover:shadow-md", stage === s ? "border-blue-600 ring-2 ring-blue-100" : "border-slate-200")}>
+            className={cn("rounded-xl border bg-card p-4 text-left transition-[border-color,box-shadow] duration-150 hover:shadow-md", stage === s ? "border-blue-600 ring-2 ring-blue-100" : "border-slate-200")}>
             <p className="text-xs text-slate-500">{STATUS_LABELS[s]}</p>
             <p className="font-heading font-bold text-2xl mt-1 tabular-nums">{counts[STATUS_LABELS[s]] ?? 0}</p>
           </button>
         ))}
       </div>
-      <div className="mt-4 bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="mt-4 bg-card border border-slate-200 rounded-xl overflow-hidden">
         <Table data-testid="pipeline-table">
           <TableHeader className="bg-slate-50"><TableRow><TableHead>Student</TableHead><TableHead>Institution</TableHead><TableHead>PRO</TableHead><TableHead>Status</TableHead><TableHead>Initial / Final payment</TableHead><TableHead>Next follow-up</TableHead><TableHead>Updated</TableHead></TableRow></TableHeader>
           <TableBody>

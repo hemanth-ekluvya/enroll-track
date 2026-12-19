@@ -117,7 +117,7 @@ function UserFormDialog({ open, onOpenChange, user, defaultRole }: { open: boole
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} data-testid="user-form-cancel-button">Cancel</Button>
           <Button
-            className="bg-blue-800 hover:bg-blue-900"
+            className="bg-primary hover:bg-primary/90"
             disabled={save.isPending}
             data-testid="user-form-save-button"
             onClick={() => {
@@ -185,13 +185,13 @@ export default function UsersPage({ mode }: { mode: Mode }) {
         subtitle={subtitle}
         actions={
           isSuper && mode !== "approvals" ? (
-            <Button className="bg-blue-800 hover:bg-blue-900" onClick={() => setForm({ open: true, user: null })} data-testid="users-create-button">
+            <Button className="bg-primary hover:bg-primary/90" onClick={() => setForm({ open: true, user: null })} data-testid="users-create-button">
               <Plus className="size-4" /> Create {mode === "admins" ? "Admin" : mode === "pros" ? "PRO" : "User"}
             </Button>
           ) : undefined
         }
       />
-      <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row gap-3 mb-4">
+      <div className="bg-card border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row gap-3 mb-4">
         <div className="relative flex-1">
           <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search name, username or phone" className="pl-9" data-testid="users-search-input" />
@@ -207,11 +207,11 @@ export default function UsersPage({ mode }: { mode: Mode }) {
       </div>
 
       {isLoading ? (
-        <div className="h-64 bg-white border rounded-xl animate-pulse" />
+        <div className="h-64 bg-card border rounded-xl animate-pulse" />
       ) : !data || data.items.length === 0 ? (
         <EmptyState title={mode === "approvals" ? "No pending registrations" : "No users found"} icon={UserCheck} testid="users-empty-state" />
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="bg-card border border-slate-200 rounded-xl overflow-hidden">
           <Table data-testid="users-table">
             <TableHeader className="bg-slate-50">
               <TableRow>

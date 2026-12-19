@@ -44,6 +44,8 @@ const TONES = {
   green: { icon: "bg-emerald-50 text-emerald-700", bar: "bg-emerald-500" },
   red: { icon: "bg-rose-50 text-rose-700", bar: "bg-rose-500" },
   orange: { icon: "bg-orange-50 text-orange-700", bar: "bg-orange-500" },
+  // Filled royal headline card (palette: "Total leads card")
+  total: { icon: "bg-white/15 text-white", bar: "bg-amber-500" },
 } as const;
 export type Tone = keyof typeof TONES;
 
@@ -67,19 +69,21 @@ export function StatCard({
   onClick?: () => void;
 }) {
   const t = TONES[tone];
+  const filled = tone === "total";
   return (
     <div
       data-testid={testid}
       onClick={onClick}
       className={cn(
-        "relative bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] overflow-hidden animate-fade-up",
+        "relative border rounded-xl p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] overflow-hidden animate-fade-up",
+        filled ? "bg-total-card border-transparent text-white" : "bg-card border-slate-200",
         onClick && "cursor-pointer hover:border-blue-300 hover:shadow-md transition-[border-color,box-shadow] duration-150",
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[13px] font-medium text-slate-500 truncate">{title}</p>
-          <p className="mt-1.5 text-2xl sm:text-[28px] font-heading font-bold text-slate-900 tabular-nums" data-testid={`${testid}-value`}>
+          <p className={cn("text-[13px] font-medium truncate", filled ? "text-white/75" : "text-slate-500")}>{title}</p>
+          <p className={cn("mt-1.5 text-2xl sm:text-[28px] font-heading font-bold tabular-nums", filled ? "text-white" : "text-slate-900")} data-testid={`${testid}-value`}>
             {value}
           </p>
         </div>
@@ -89,13 +93,13 @@ export function StatCard({
       </div>
       {share !== undefined ? (
         <div className="mt-3">
-          <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+          <div className={cn("h-1.5 rounded-full overflow-hidden", filled ? "bg-white/20" : "bg-slate-100")}>
             <div className={cn("h-full rounded-full transition-[width] duration-500", t.bar)} style={{ width: `${Math.min(100, Math.max(0, share))}%` }} />
           </div>
-          <p className="text-[11px] text-slate-500 mt-1.5">{hint ?? `${share.toFixed(0)}% of total`}</p>
+          <p className={cn("text-[11px] mt-1.5", filled ? "text-white/75" : "text-slate-500")}>{hint ?? `${share.toFixed(0)}% of total`}</p>
         </div>
       ) : (
-        hint && <p className="text-xs text-slate-500 mt-2">{hint}</p>
+        hint && <p className={cn("text-xs mt-2", filled ? "text-white/75" : "text-slate-500")}>{hint}</p>
       )}
     </div>
   );
@@ -135,7 +139,7 @@ export function StatusTracker({ status, compact = false, testid }: { status: Lea
                       : "bg-blue-700 text-white"
                     : lost
                       ? "bg-rose-50 border border-rose-200 text-rose-300"
-                      : "bg-white border-2 border-slate-200 text-slate-300",
+                      : "bg-card border-2 border-slate-200 text-slate-300",
                   isCurrent && !compact && "ring-4 ring-blue-100",
                 )}
               >
@@ -212,7 +216,7 @@ export function EmptyState({ title, message, icon: Icon = Inbox, action, testid 
   testid?: string;
 }) {
   return (
-    <div className="bg-white border border-dashed border-slate-300 rounded-xl py-12 px-6 text-center" data-testid={testid}>
+    <div className="bg-card border border-dashed border-slate-300 rounded-xl py-12 px-6 text-center" data-testid={testid}>
       <div className="mx-auto size-12 rounded-full bg-slate-100 grid place-items-center text-slate-400">
         <Icon className="size-6" />
       </div>
@@ -234,7 +238,7 @@ export function Panel({ title, subtitle, actions, children, className, testid }:
   return (
     <section
       data-testid={testid}
-      className={cn("bg-white border border-slate-200 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.06)]", className)}
+      className={cn("bg-card border border-slate-200 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.06)]", className)}
     >
       {(title || actions) && (
         <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-slate-100">
@@ -254,7 +258,7 @@ export function SkeletonGrid({ count = 6, className = "h-56" }: { count?: number
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="loading-skeleton">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className={cn("rounded-xl bg-white border border-slate-200 animate-pulse", className)} />
+        <div key={i} className={cn("rounded-xl bg-card border border-slate-200 animate-pulse", className)} />
       ))}
     </div>
   );

@@ -51,7 +51,7 @@ export default function Reports({ preset, title }: { preset?: string; title?: st
   return (
     <div>
       <PageHeader title={title ?? "Reports & Analytics"} subtitle="Generated live from database records within your access scope." actions={<ExportButtons params={params} testid="report-export" />} />
-      <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3" data-testid="report-filters">
+      <div className="bg-card border border-slate-200 rounded-xl p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3" data-testid="report-filters">
         <SimpleSelect value={rtype} onChange={setRtype} options={options} testid="report-type-select" disabled={Boolean(preset)} />
         <SimpleSelect value={period} onChange={setPeriod} options={PERIODS} testid="report-period-select" disabled={rtype !== "leads_detailed"} />
         <SimpleSelect value={zone || ALL} onChange={(v) => { setZone(v === ALL ? "" : v); setInst(""); }} options={[{ value: ALL, label: "All zones" }, ...scopedZones.map((z) => ({ value: z.id, label: z.name }))]} testid="report-zone-filter" />
@@ -64,7 +64,7 @@ export default function Reports({ preset, title }: { preset?: string; title?: st
           </div>
         )}
       </div>
-      <div className="mt-4 bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="mt-4 bg-card border border-slate-200 rounded-xl overflow-hidden">
         <div className="px-5 py-3 border-b flex items-center justify-between">
           <p className="font-heading font-semibold" data-testid="report-title">{data?.title ?? "Report"}</p>
           <p className="text-sm text-slate-500" data-testid="report-row-count">{data ? `${data.rows.length} rows` : ""}</p>

@@ -45,7 +45,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { AttendanceTracker, CheckInPrompt } from "@/components/attendance";
+import { AttendanceTracker, CheckInPrompt, HeaderCheckIn } from "@/components/attendance";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -99,14 +100,14 @@ const NAV: Record<Role, NavItem[]> = {
 
 function Brand({ collapsed }: { collapsed?: boolean }) {
   return (
-    <div className="flex items-center gap-3 px-4 h-16 border-b border-slate-800/80 shrink-0">
-      <div className="size-9 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 grid place-items-center shadow-md shadow-blue-950/40 shrink-0">
-        <GraduationCap className="size-5 text-white" />
-      </div>
+    <div className="flex items-center gap-3 px-4 h-16 border-b border-sidebar-border shrink-0">
+      <img src="/logo.svg" alt="AdmitPulse" className="size-9 rounded-lg shrink-0 shadow-md shadow-black/30" />
       {!collapsed && (
         <div className="min-w-0">
-          <p className="font-heading font-bold text-white leading-tight tracking-tight">Educare AMS</p>
-          <p className="text-[11px] text-slate-400 leading-tight">Admission Management</p>
+          <p className="font-heading font-extrabold text-white leading-tight tracking-tight">
+            Admit<span className="text-amber-500">Pulse</span>
+          </p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-label leading-tight mt-0.5">Admissions CRM</p>
         </div>
       )}
     </div>
@@ -129,8 +130,8 @@ function SideNav({ role, collapsed, onNavigate }: { role: Role; collapsed?: bool
               "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150",
               collapsed && "justify-center px-2",
               isActive
-                ? "bg-blue-600 text-white font-medium shadow-sm shadow-blue-950/40"
-                : "text-slate-300 hover:text-white hover:bg-slate-800/80",
+                ? "bg-amber-500 text-on-amber font-semibold shadow-sm shadow-black/30"
+                : "text-sidebar-foreground hover:text-white hover:bg-sidebar-box",
             )
           }
         >
@@ -171,7 +172,7 @@ function NotificationBell() {
         {unread > 0 && (
           <span
             data-testid="notification-unread-count"
-            className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-semibold grid place-items-center ring-2 ring-white"
+            className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-on-amber text-[10px] font-bold grid place-items-center ring-2 ring-card"
           >
             {unread > 99 ? "99+" : unread}
           </span>
@@ -243,22 +244,22 @@ export default function AppShell({ allow }: { allow?: Role[] }) {
   if (allow && !allow.includes(me.role)) return <Navigate to={ROLE_HOME[me.role]} replace />;
 
   return (
-    <div className="flex h-svh bg-slate-50 overflow-hidden text-slate-900">
+    <div className="flex h-svh bg-background overflow-hidden text-foreground">
       <aside
         data-testid="app-sidebar"
         className={cn(
-          "hidden lg:flex bg-[#0B192C] text-slate-100 flex-col shrink-0 border-r border-slate-800 transition-[width] duration-300",
+          "hidden lg:flex bg-sidebar text-sidebar-foreground flex-col shrink-0 border-r border-sidebar-border transition-[width] duration-300",
           collapsed ? "w-[76px]" : "w-64",
         )}
       >
         <Brand collapsed={collapsed} />
         <SideNav role={me.role} collapsed={collapsed} />
-        <div className="p-3 border-t border-slate-800/80">
+        <div className="p-3 border-t border-sidebar-border">
           <button
             data-testid="sidebar-collapse-toggle"
             onClick={() => setCollapsed((c) => !c)}
             className={cn(
-              "w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors",
+              "w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-label hover:text-white hover:bg-sidebar-box transition-colors",
               collapsed && "justify-center",
             )}
           >
@@ -269,7 +270,7 @@ export default function AppShell({ allow }: { allow?: Role[] }) {
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 p-0 bg-[#0B192C] text-slate-100 border-slate-800" showCloseButton={false}>
+        <SheetContent side="left" className="w-72 p-0 bg-sidebar text-sidebar-foreground border-sidebar-border" showCloseButton={false}>
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <div className="flex flex-col h-full">
             <Brand />
@@ -279,7 +280,7 @@ export default function AppShell({ allow }: { allow?: Role[] }) {
       </Sheet>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30 shrink-0">
+        <header className="h-16 bg-card/90 backdrop-blur border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <button
               data-testid="mobile-menu-button"
@@ -296,7 +297,9 @@ export default function AppShell({ allow }: { allow?: Role[] }) {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
+            {me.role === "pro" && <HeaderCheckIn />}
+            <ThemeToggle />
             <NotificationBell />
             <DropdownMenu>
               <DropdownMenuTrigger

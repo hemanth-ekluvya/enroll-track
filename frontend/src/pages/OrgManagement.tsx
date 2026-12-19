@@ -50,8 +50,8 @@ export function InstitutionsPage() {
   };
   return (
     <div>
-      <PageHeader title="Institution Management" subtitle="Schools and colleges, their location and zone." actions={<Button className="bg-blue-800 hover:bg-blue-900" onClick={() => openForm(null)} data-testid="institution-add-button"><Plus className="size-4" /> Add institution</Button>} />
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <PageHeader title="Institution Management" subtitle="Schools and colleges, their location and zone." actions={<Button className="bg-primary hover:bg-primary/90" onClick={() => openForm(null)} data-testid="institution-add-button"><Plus className="size-4" /> Add institution</Button>} />
+      <div className="bg-card border border-slate-200 rounded-xl overflow-hidden">
         <Table data-testid="institutions-table">
           <TableHeader className="bg-slate-50"><TableRow><TableHead>Institution</TableHead><TableHead>Type</TableHead><TableHead>Location</TableHead><TableHead>Zone</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
           <TableBody>
@@ -83,7 +83,7 @@ export function InstitutionsPage() {
           <FieldError message={error} testid="institution-form-error" />
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)} data-testid="institution-cancel-button">Cancel</Button>
-            <Button className="bg-blue-800 hover:bg-blue-900" disabled={save.isPending} onClick={() => { if (!f.name.trim() || !f.location.trim() || !f.zone_id) return setError("Name, location and zone are required."); save.mutate(); }} data-testid="institution-save-button">
+            <Button className="bg-primary hover:bg-primary/90" disabled={save.isPending} onClick={() => { if (!f.name.trim() || !f.location.trim() || !f.zone_id) return setError("Name, location and zone are required."); save.mutate(); }} data-testid="institution-save-button">
               {save.isPending && <Loader2 className="size-4 animate-spin" />} Save
             </Button>
           </DialogFooter>
@@ -115,13 +115,13 @@ export function ZonesPage() {
   const perf = Object.fromEntries((dash.data?.zone_performance ?? []).map((z) => [z.name, z]));
   return (
     <div>
-      <PageHeader title="Zone Management" subtitle="Zones group institutions, admins and PROs. Assign admins to zones from Admin Management." actions={<Button className="bg-blue-800 hover:bg-blue-900" onClick={() => { setEdit(null); setF({ name: "", description: "" }); setError(""); setOpen(true); }} data-testid="zone-add-button"><Plus className="size-4" /> Create zone</Button>} />
+      <PageHeader title="Zone Management" subtitle="Zones group institutions, admins and PROs. Assign admins to zones from Admin Management." actions={<Button className="bg-primary hover:bg-primary/90" onClick={() => { setEdit(null); setF({ name: "", description: "" }); setError(""); setOpen(true); }} data-testid="zone-add-button"><Plus className="size-4" /> Create zone</Button>} />
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {(data ?? []).map((z) => {
           const zi = (insts.data ?? []).filter((i) => i.zone_id === z.id);
           const p = perf[z.name];
           return (
-            <div key={z.id} className="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]" data-testid={`zone-card-${z.id}`}>
+            <div key={z.id} className="bg-card border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]" data-testid={`zone-card-${z.id}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3">
                   <span className="size-10 rounded-lg bg-blue-50 text-blue-800 grid place-items-center"><Map className="size-5" /></span>
@@ -154,7 +154,7 @@ export function ZonesPage() {
           <FieldError message={error} testid="zone-form-error" />
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)} data-testid="zone-cancel-button">Cancel</Button>
-            <Button className="bg-blue-800 hover:bg-blue-900" disabled={save.isPending} onClick={() => { if (f.name.trim().length < 2) return setError("Zone name is required."); save.mutate(); }} data-testid="zone-save-button">
+            <Button className="bg-primary hover:bg-primary/90" disabled={save.isPending} onClick={() => { if (f.name.trim().length < 2) return setError("Zone name is required."); save.mutate(); }} data-testid="zone-save-button">
               {save.isPending && <Loader2 className="size-4 animate-spin" />} Save
             </Button>
           </DialogFooter>

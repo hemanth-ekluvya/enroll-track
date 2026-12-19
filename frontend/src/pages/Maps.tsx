@@ -1,20 +1,21 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { CircleMarker, Tooltip } from "react-leaflet";
+import { Marker, Tooltip } from "react-leaflet";
 import { Loader2, Plus } from "lucide-react";
 import { apiGet } from "@/lib/api";
 import { STATUS_HEX, STATUS_LABELS } from "@/lib/constants";
 import type { AttendanceOut, LeadMapItem, LeadMapResponse, LeadStatus } from "@/lib/types";
 import { PageHeader, useCurrentUser } from "@/components/common";
 import { ALL, SimpleSelect } from "@/components/SimpleSelect";
-import { FitBounds, OsmMap } from "@/components/OsmMap";
+import { FitBounds, OsmMap, pinIcon } from "@/components/OsmMap";
 import { formatTime } from "@/components/attendance";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const PALETTE = ["#2563EB", "#059669", "#DB2777", "#D97706", "#7C3AED", "#0891B2", "#DC2626", "#65A30D", "#4F46E5", "#EA580C", "#0D9488", "#C026D3"];
-const LIVE_COLOR = "#0F172A";
+const LIVE_COLOR = "#0B1B3F";
+const LIVE_DOT = "#22C55E";
 
 type ColorBy = "status" | "pro" | "school";
 
@@ -34,13 +35,13 @@ function SegmentedToggle({ value, onChange }: { value: ColorBy; onChange: (v: Co
       onClick={() => onChange(v)}
       aria-pressed={value === v}
       data-testid={`maps-color-by-${v}`}
-      className={cn("px-3 h-8 rounded-md text-sm transition-colors", value === v ? "bg-slate-900 text-white font-medium" : "text-slate-600 hover:text-slate-900")}
+      className={cn("px-3 h-8 rounded-md text-sm transition-colors", value === v ? "bg-primary text-primary-foreground font-medium" : "text-slate-600 hover:text-slate-900")}
     >
       {label}
     </button>
   );
   return (
-    <div className="flex items-center gap-1 p-1 h-10 rounded-lg border bg-white">
+    <div className="flex items-center gap-1 p-1 h-10 rounded-lg border bg-card">
       {opt("pro", "By PRO")}
       {opt("school", "By school")}
     </div>
@@ -49,9 +50,9 @@ function SegmentedToggle({ value, onChange }: { value: ColorBy; onChange: (v: Co
 
 function LiveToggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-center gap-2.5 h-10 px-3 rounded-lg border bg-white text-sm text-slate-700 cursor-pointer select-none">
+    <label className="flex items-center gap-2.5 h-10 px-3 rounded-lg border bg-card text-sm text-slate-700 cursor-pointer select-none">
       <input type="checkbox" role="switch" className="peer sr-only" checked={on} onChange={(e) => onChange(e.target.checked)} data-testid="maps-live-toggle" />
-      <span className="relative w-9 h-5 rounded-full bg-slate-200 transition-colors peer-checked:bg-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4" />
+      <span className="relative w-9 h-5 rounded-full bg-slate-200 transition-colors peer-checked:bg-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-card after:shadow after:transition-transform peer-checked:after:translate-x-4" />
       Live locations
     </label>
   );
@@ -159,33 +160,34 @@ export default function MapsPage() {
         <OsmMap>
           <FitBounds points={fitPoints} fitKey={fitKey} maxZoom={14} />
           {pins.map(({ lead, pos, color }) => (
-            <CircleMarker
+            <Marker
               key={lead.id}
-              center={pos}
-              radius={7}
-              pathOptions={{ color: "#ffffff", weight: 2, fillColor: color, fillOpacity: 1 }}
+              position={pos}
+              icon={pinIcon(color)}
+              alt={lead.student_name}
               eventHandlers={{ click: () => navigate(`/leads/${lead.id}`) }}
             >
-              <Tooltip direction="top" offset={[0, -8]}>
+              <Tooltip direction="top">
                 <LeadPopup lead={lead} />
               </Tooltip>
-            </CircleMarker>
+            </Marker>
           ))}
           {liveSessions.map((s) => (
-            <CircleMarker
+            <Marker
               key={s.id}
-              center={[s.last_point.lat, s.last_point.lng]}
-              radius={10}
-              pathOptions={{ color: "#10B981", weight: 4, fillColor: LIVE_COLOR, fillOpacity: 1 }}
+              position={[s.last_point.lat, s.last_point.lng]}
+              icon={pinIcon(LIVE_COLOR, 32, LIVE_DOT)}
+              alt={`${s.pro_name} live location`}
+              zIndexOffset={1000}
             >
-              <Tooltip direction="top" offset={[0, -10]}>
+              <Tooltip direction="top">
                 <div className="text-xs">
                   <p className="font-semibold text-slate-900">{s.pro_name} · live</p>
                   <p className="text-slate-600">Checked in {formatTime(s.check_in_at)} · last seen {formatTime(s.last_point.at)}</p>
                   {s.check_in_address && <p className="text-slate-500">From {s.check_in_address.short}</p>}
                 </div>
               </Tooltip>
-            </CircleMarker>
+            </Marker>
           ))}
         </OsmMap>
 
@@ -199,13 +201,13 @@ export default function MapsPage() {
         )}
 
         {(pending > 0 || unlocated > 0) && (
-          <div className="absolute top-3 right-3 z-[1000] rounded-lg bg-white/95 shadow px-3 py-1.5 text-xs text-slate-600" data-testid="maps-geocode-status">
+          <div className="absolute top-3 right-3 z-[1000] rounded-lg bg-card/95 shadow px-3 py-1.5 text-xs text-slate-600" data-testid="maps-geocode-status">
             {pending > 0 ? `Locating ${pending} place${pending === 1 ? "" : "s"}…` : `${unlocated} lead${unlocated === 1 ? "" : "s"} with an address OpenStreetMap couldn't find`}
           </div>
         )}
 
         {legend.length > 0 && (
-          <div className="absolute bottom-6 left-3 z-[1000] rounded-lg bg-white/95 shadow px-3 py-2.5 max-h-[45%] overflow-y-auto" data-testid="maps-legend">
+          <div className="absolute bottom-6 left-3 z-[1000] rounded-lg bg-card/95 shadow px-3 py-2.5 max-h-[45%] overflow-y-auto" data-testid="maps-legend">
             <p className="text-[11px] font-semibold tracking-widest text-slate-400 uppercase mb-1.5">
               {colorBy === "status" ? "Status" : colorBy === "pro" ? "PRO" : "School"}
             </p>
@@ -220,7 +222,7 @@ export default function MapsPage() {
                 ))}
               {liveSessions.length > 0 && (
                 <li className="flex items-center gap-2 text-xs text-slate-700 pt-1 border-t mt-1">
-                  <span className="size-2.5 rounded-full shrink-0 ring-2 ring-emerald-500" style={{ background: LIVE_COLOR }} />
+                  <span className="size-2.5 rounded-full shrink-0 ring-2 ring-emerald-500" style={{ background: LIVE_COLOR }} aria-hidden />
                   PRO live location ({liveSessions.length})
                 </li>
               )}

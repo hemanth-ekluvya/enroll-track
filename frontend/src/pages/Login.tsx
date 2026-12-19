@@ -3,7 +3,8 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Eye, EyeOff, GraduationCap, Loader2, LogIn, ShieldCheck, UserPlus } from "lucide-react";
+import { Eye, EyeOff, Loader2, LogIn, ShieldCheck, UserPlus } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { apiPost } from "@/lib/api";
 import { beginSession } from "@/lib/session";
 import { ROLE_HOME, errorMessage } from "@/lib/constants";
@@ -28,11 +29,11 @@ const DEMO_USERS = [
 export function AuthBrand({ orgName }: { orgName?: string }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="size-11 rounded-xl bg-gradient-to-br from-blue-600 to-blue-900 grid place-items-center shadow-lg shadow-blue-900/30">
-        <GraduationCap className="size-6 text-white" />
-      </div>
+      <img src="/logo.svg" alt="" className="size-11 rounded-xl shadow-lg shadow-blue-900/30" />
       <div>
-        <p className="font-heading font-extrabold text-slate-900 text-lg leading-tight" data-testid="brand-name">Educare AMS</p>
+        <p className="font-heading font-extrabold text-slate-900 text-lg leading-tight" data-testid="brand-name">
+          Admit<span className="text-blue-700">Pulse</span>
+        </p>
         <p className="text-xs text-slate-500 leading-tight">{orgName ?? "Educare Group of Institutions"}</p>
       </div>
     </div>
@@ -80,19 +81,17 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-svh grid lg:grid-cols-[1.1fr_1fr] bg-slate-50">
+    <div className="min-h-svh grid lg:grid-cols-[1.1fr_1fr] bg-background">
       <div className="relative hidden lg:block overflow-hidden">
         <img src={CAMPUS_IMG} alt="Campus" className="absolute inset-0 size-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0B192C]/95 via-[#1E3A8A]/85 to-[#0B192C]/80" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0B1B3F]/95 via-[#1D3FAE]/85 to-[#0B1B3F]/80" />
         <div className="relative z-10 h-full flex flex-col justify-between p-12 text-white">
           <div className="flex items-center gap-3">
-            <div className="size-11 rounded-xl bg-white/10 border border-white/20 backdrop-blur grid place-items-center">
-              <GraduationCap className="size-6" />
-            </div>
+            <img src="/logo.svg" alt="AdmitPulse" className="size-11 rounded-xl ring-1 ring-white/20" />
             <p className="font-heading font-bold text-lg">{org?.org_name ?? "Educare Group of Institutions"}</p>
           </div>
           <div className="max-w-lg">
-            <p className="text-blue-200 text-sm font-medium tracking-wide uppercase">Admission Management System</p>
+            <p className="text-amber-500 text-sm font-semibold tracking-[0.18em] uppercase">AdmitPulse · Admissions CRM</p>
             <h1 className="mt-3 text-4xl xl:text-5xl font-extrabold leading-[1.1] tracking-tight">
               Every enquiry, every follow-up, every admission — in one place.
             </h1>
@@ -115,10 +114,11 @@ export default function Login() {
         </div>
       </div>
 
-      <div className="flex items-center justify-center p-5 sm:p-10">
+      <div className="relative flex items-center justify-center p-5 sm:p-10">
+        <ThemeToggle className="absolute top-4 right-4" />
         <div className="w-full max-w-[420px]">
           <AuthBrand orgName={org?.org_name} />
-          <div className="mt-8 bg-white border border-slate-200 rounded-2xl shadow-[0_10px_40px_-12px_rgba(15,23,42,0.18)] p-6 sm:p-8 animate-fade-up">
+          <div className="mt-8 bg-card border border-slate-200 rounded-2xl shadow-[0_10px_40px_-12px_rgba(15,23,42,0.18)] p-6 sm:p-8 animate-fade-up">
             <h2 className="text-2xl font-bold text-slate-900" data-testid="login-title">Sign in to your account</h2>
             <p className="text-sm text-slate-500 mt-1">Use the credentials issued by your administrator.</p>
 
@@ -177,7 +177,7 @@ export default function Login() {
                   {error}
                 </div>
               )}
-              <Button type="submit" disabled={login.isPending} className="w-full h-11 bg-blue-800 hover:bg-blue-900 text-[15px]" data-testid="login-submit-button">
+              <Button type="submit" disabled={login.isPending} className="w-full h-11 bg-primary hover:bg-primary/90 text-[15px]" data-testid="login-submit-button">
                 {login.isPending ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
                 Sign in
               </Button>
@@ -238,7 +238,7 @@ export default function Login() {
             <Button
               disabled={!forgotUser.trim() || forgot.isPending}
               onClick={() => forgot.mutate()}
-              className="bg-blue-800 hover:bg-blue-900"
+              className="bg-primary hover:bg-primary/90"
               data-testid="forgot-password-submit-button"
             >
               {forgot.isPending && <Loader2 className="size-4 animate-spin" />} Send reset request

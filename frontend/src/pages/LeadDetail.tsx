@@ -38,8 +38,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CircleMarker, Tooltip } from "react-leaflet";
-import { FitBounds, OsmMap } from "@/components/OsmMap";
+import { Marker, Tooltip } from "react-leaflet";
+import { FitBounds, OsmMap, pinIcon } from "@/components/OsmMap";
 import { cn } from "@/lib/utils";
 
 function Item({ label, value, testid }: { label: string; value: React.ReactNode; testid?: string }) {
@@ -163,7 +163,7 @@ export default function LeadDetail() {
   });
 
   if (isLoading) {
-    return <div className="h-96 rounded-xl bg-white border animate-pulse" data-testid="lead-detail-loading" />;
+    return <div className="h-96 rounded-xl bg-card border animate-pulse" data-testid="lead-detail-loading" />;
   }
   if (isError || !data) {
     return (
@@ -189,7 +189,7 @@ export default function LeadDetail() {
         <ArrowLeft className="size-4" /> Back
       </button>
 
-      <div className="bg-white border border-slate-200 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-6">
+      <div className="bg-card border border-slate-200 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-3">
@@ -229,7 +229,7 @@ export default function LeadDetail() {
                 <CreditCard className="size-4" /> Record payment
               </Button>
             )}
-            <Button onClick={() => setStatusOpen(true)} className="bg-blue-800 hover:bg-blue-900" data-testid="lead-update-status-button">
+            <Button onClick={() => setStatusOpen(true)} className="bg-primary hover:bg-primary/90" data-testid="lead-update-status-button">
               <RefreshCcw className="size-4" /> Update status
             </Button>
           </div>
@@ -392,7 +392,7 @@ export default function LeadDetail() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditOpen(false)} data-testid="edit-lead-cancel-button">Cancel</Button>
-            <Button onClick={() => save.mutate(edit)} disabled={save.isPending} className="bg-blue-800 hover:bg-blue-900" data-testid="edit-lead-save-button">
+            <Button onClick={() => save.mutate(edit)} disabled={save.isPending} className="bg-primary hover:bg-primary/90" data-testid="edit-lead-save-button">
               {save.isPending && <Loader2 className="size-4 animate-spin" />} Save changes
             </Button>
           </DialogFooter>
@@ -416,9 +416,9 @@ function LeadLocationMap({ leadId, label }: { leadId: string; label: string }) {
       {point ? (
         <OsmMap>
           <FitBounds points={[point]} fitKey={point.join(",")} maxZoom={14} />
-          <CircleMarker center={point} radius={9} pathOptions={{ color: "#fff", weight: 2, fillColor: "#DC2626", fillOpacity: 1 }}>
-            <Tooltip>{label}</Tooltip>
-          </CircleMarker>
+          <Marker position={point} icon={pinIcon("#D0574A", 34)} alt={label}>
+            <Tooltip direction="top">{label}</Tooltip>
+          </Marker>
         </OsmMap>
       ) : (
         <div className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-slate-500">

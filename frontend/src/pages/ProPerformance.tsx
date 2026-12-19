@@ -13,7 +13,7 @@ export default function ProPerformance() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const { data: d, isLoading, isError } = useQuery({ queryKey: ["dashboard", "pro-perf", id], queryFn: () => apiGet<ProPerformanceDetail>(`/dashboard/pro-performance/${id}`) });
-  if (isLoading) return <div className="h-96 bg-white border rounded-xl animate-pulse" />;
+  if (isLoading) return <div className="h-96 bg-card border rounded-xl animate-pulse" />;
   if (isError || !d) return <EmptyState title="PRO not found" message="This PRO is outside your scope or does not exist." testid="pro-performance-not-found" />;
   const s = d.stats;
   return (
@@ -28,7 +28,7 @@ export default function ProPerformance() {
         actions={<><UserStatusBadge status={d.pro.status} /><ExportButtons params={{ rtype: "leads_detailed", pro_id: d.pro.id }} testid="pro-performance-export" /></>}
       />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard testid="perf-total-leads" title="Total leads" value={s.total_leads} icon={UsersRound} tone="navy" hint={`${s.lost} lost`} />
+        <StatCard testid="perf-total-leads" title="Total leads" value={s.total_leads} icon={UsersRound} tone="total" hint={`${s.lost} lost`} />
         <StatCard testid="perf-interested" title="Interested" value={s.interested} icon={Heart} tone="violet" />
         <StatCard testid="perf-initial" title="Initial payments" value={s.initial_payments} icon={CreditCard} tone="amber" />
         <StatCard testid="perf-final" title="Final admissions" value={s.final_admissions} icon={BadgeCheck} tone="green" />

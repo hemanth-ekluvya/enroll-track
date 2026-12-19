@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/SimpleSelect";
 import { FieldError } from "@/components/common";
 import { AuthBrand } from "@/pages/Login";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const EMPTY: RegisterRequest = {
   full_name: "",
@@ -78,8 +79,8 @@ export default function Register() {
 
   if (done) {
     return (
-      <div className="min-h-svh grid place-items-center bg-slate-50 p-5">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-lg p-8 text-center animate-fade-up" data-testid="register-success-card">
+      <div className="min-h-svh grid place-items-center bg-background p-5">
+        <div className="w-full max-w-md bg-card border border-slate-200 rounded-2xl shadow-lg p-8 text-center animate-fade-up" data-testid="register-success-card">
           <div className="mx-auto size-14 rounded-full bg-emerald-50 grid place-items-center">
             <CheckCircle2 className="size-8 text-emerald-600" />
           </div>
@@ -88,7 +89,7 @@ export default function Register() {
             Your account <span className="font-semibold">@{form.username}</span> is <span className="font-semibold text-orange-700">pending approval</span>.
             A zone administrator or Super Admin will review it — you can sign in once it is approved.
           </p>
-          <Link to="/login" className="mt-6 inline-flex items-center justify-center gap-2 h-11 w-full rounded-lg bg-blue-800 hover:bg-blue-900 text-white font-medium text-sm transition-colors" data-testid="register-back-to-login-button">
+          <Link to="/login" className="mt-6 inline-flex items-center justify-center gap-2 h-11 w-full rounded-lg bg-primary hover:bg-primary/90 text-white font-medium text-sm transition-colors" data-testid="register-back-to-login-button">
             <ArrowLeft className="size-4" /> Back to login
           </Link>
         </div>
@@ -97,15 +98,18 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-svh bg-slate-50 py-8 px-4 sm:px-6">
+    <div className="min-h-svh bg-background py-8 px-4 sm:px-6">
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between">
           <AuthBrand orgName={org?.org_name} />
-          <Link to="/login" className="text-sm font-medium text-blue-700 hover:underline inline-flex items-center gap-1" data-testid="register-login-link">
-            <ArrowLeft className="size-4" /> Back to login
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/login" className="text-sm font-medium text-blue-700 hover:underline inline-flex items-center gap-1" data-testid="register-login-link">
+              <ArrowLeft className="size-4" /> Back to login
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
-        <form onSubmit={submit} noValidate className="mt-8 bg-white border border-slate-200 rounded-2xl shadow-[0_10px_40px_-12px_rgba(15,23,42,0.15)] p-6 sm:p-8 animate-fade-up" data-testid="register-form">
+        <form onSubmit={submit} noValidate className="mt-8 bg-card border border-slate-200 rounded-2xl shadow-[0_10px_40px_-12px_rgba(15,23,42,0.15)] p-6 sm:p-8 animate-fade-up" data-testid="register-form">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold" data-testid="register-title">Create new user</h1>
@@ -194,7 +198,7 @@ export default function Register() {
           )}
           <div className="mt-7 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
             <Link to="/login" className="text-sm text-slate-600 hover:underline text-center">Already have an account? Sign in</Link>
-            <Button type="submit" disabled={mutation.isPending} className="h-11 px-6 bg-blue-800 hover:bg-blue-900" data-testid="register-submit-button">
+            <Button type="submit" disabled={mutation.isPending} className="h-11 px-6 bg-primary hover:bg-primary/90" data-testid="register-submit-button">
               {mutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <UserPlus className="size-4" />} Submit registration
             </Button>
           </div>

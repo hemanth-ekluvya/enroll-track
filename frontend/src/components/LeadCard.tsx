@@ -19,7 +19,7 @@ export default function LeadCard({
   return (
     <article
       data-testid={t}
-      className="group bg-white border border-slate-200 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-md hover:border-blue-200 transition-[box-shadow,border-color] duration-150 flex flex-col animate-fade-up"
+      className="group bg-card border border-slate-200 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-md hover:border-blue-200 transition-[box-shadow,border-color] duration-150 flex flex-col animate-fade-up"
     >
       <div className="p-4 sm:p-5 flex-1">
         <div className="flex items-start justify-between gap-3">
@@ -90,7 +90,7 @@ export default function LeadCard({
               <RefreshCcw className="size-3.5" /> Update
             </Button>
           )}
-          <Button size="sm" onClick={() => navigate(`/leads/${lead.id}`)} data-testid={`${t}-view-details-button`} className="bg-blue-800 hover:bg-blue-900">
+          <Button size="sm" onClick={() => navigate(`/leads/${lead.id}`)} data-testid={`${t}-view-details-button`} className="bg-primary hover:bg-primary/90">
             <Eye className="size-3.5" /> View Details
           </Button>
         </div>

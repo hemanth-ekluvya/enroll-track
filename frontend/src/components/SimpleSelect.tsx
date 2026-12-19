@@ -29,7 +29,7 @@ export function SimpleSelect({
   const labels = Object.fromEntries(options.map((o) => [o.value, o.label]));
   return (
     <Select value={value || null} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger data-testid={testid} className={cn("w-full h-10 bg-white", className)}>
+      <SelectTrigger data-testid={testid} className={cn("w-full h-10 bg-card", className)}>
         <SelectValue placeholder={placeholder}>
           {(v: string | null) => (v ? labels[v] ?? v : <span className="text-muted-foreground">{placeholder}</span>)}
         </SelectValue>

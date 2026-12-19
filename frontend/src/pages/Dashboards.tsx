@@ -126,7 +126,7 @@ export function AdminDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" data-testid="admin-summary-cards">
         <StatCard testid="stat-total-pros" title="Total PROs" value={v(d?.total_pros)} icon={Users} tone="navy" onClick={() => navigate("/admin/pros")} />
         <StatCard testid="stat-active-pros" title="Active PROs" value={v(d?.active_pros)} icon={UserCheck} tone="green" hint={d?.pending_approvals ? `${d.pending_approvals} pending approval` : "No pending approvals"} onClick={() => navigate("/admin/approvals")} />
-        <StatCard testid="stat-total-leads" title="Total Student Leads" value={v(d?.total_leads)} icon={UsersRound} tone="navy" onClick={() => navigate("/admin/leads")} />
+        <StatCard testid="stat-total-leads" title="Total Student Leads" value={v(d?.total_leads)} icon={UsersRound} tone="total" onClick={() => navigate("/admin/leads")} />
         <StatCard testid="stat-not-initiated" title="Not Initiated" value={v(d?.not_initiated)} icon={CircleDashed} tone="slate" onClick={() => navigate("/admin/leads?status=not_initiated")} />
         <StatCard testid="stat-contacted" title="Contacted" value={v(d?.contacted)} icon={PhoneCall} tone="sky" onClick={() => navigate("/admin/leads?status=contacted")} />
         <StatCard testid="stat-interested" title="Interested" value={v(d?.interested)} icon={Heart} tone="violet" onClick={() => navigate("/admin/leads?status=interested")} />
@@ -151,7 +151,7 @@ export function SuperDashboard() {
         <StatCard testid="stat-total-zones" title="Total Zones" value={v(d?.total_zones)} icon={Map} tone="sky" onClick={() => navigate("/super/zones")} />
         <StatCard testid="stat-total-admins" title="Total Admins" value={v(d?.total_admins)} icon={ShieldCheck} tone="violet" onClick={() => navigate("/super/admins")} />
         <StatCard testid="stat-total-pros" title="Total PROs" value={v(d?.total_pros)} icon={Users} tone="navy" hint={d?.pending_approvals ? `${d.pending_approvals} pending approval` : undefined} onClick={() => navigate("/super/pros")} />
-        <StatCard testid="stat-total-leads" title="Total Leads" value={v(d?.total_leads)} icon={UsersRound} tone="slate" onClick={() => navigate("/super/leads")} />
+        <StatCard testid="stat-total-leads" title="Total Leads" value={v(d?.total_leads)} icon={UsersRound} tone="total" onClick={() => navigate("/super/leads")} />
         <StatCard testid="stat-interested" title="Interested Students" value={v(d?.interested)} icon={Heart} tone="violet" />
         <StatCard testid="stat-initial-payments" title="Initial Payments" value={v(d?.initial_payments)} icon={CreditCard} tone="amber" hint={`Conversion rate ${rate}%`} />
         <StatCard testid="stat-final-admissions" title="Final Admissions" value={v(d?.final_admissions)} icon={BadgeCheck} tone="green" />

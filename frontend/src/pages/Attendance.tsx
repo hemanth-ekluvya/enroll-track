@@ -60,12 +60,12 @@ export default function AttendancePage() {
             className="w-56"
           />
         )}
-        <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-10 bg-white w-44" aria-label="From date" data-testid="attendance-from" />
+        <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-10 bg-card w-44" aria-label="From date" data-testid="attendance-from" />
         <span className="text-xs text-slate-400">to</span>
-        <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-10 bg-white w-44" aria-label="To date" data-testid="attendance-to" />
+        <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-10 bg-card w-44" aria-label="To date" data-testid="attendance-to" />
       </div>
 
-      <div className="rounded-xl border bg-white overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>

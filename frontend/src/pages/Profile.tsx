@@ -43,7 +43,7 @@ export default function Profile() {
   return (
     <div className="max-w-4xl">
       <PageHeader title="My Profile" subtitle="Your account details and security settings." />
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4 mb-5">
+      <div className="bg-card border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4 mb-5">
         <span className="size-16 rounded-full bg-blue-100 text-blue-800 font-heading font-bold text-xl grid place-items-center">{initials(me.full_name)}</span>
         <div className="flex-1 min-w-0">
           <p className="font-heading font-bold text-lg" data-testid="profile-name">{me.full_name}</p>
@@ -85,7 +85,7 @@ export default function Profile() {
             <FieldError message={error} testid="profile-error" />
             <div className="mt-5 flex justify-end">
               <Button
-                className="bg-blue-800 hover:bg-blue-900"
+                className="bg-primary hover:bg-primary/90"
                 disabled={saveProfile.isPending}
                 data-testid="profile-save-button"
                 onClick={() => {
@@ -119,7 +119,7 @@ export default function Profile() {
             <FieldError message={pwError} testid="change-password-error" />
             <div className="mt-5 flex justify-end">
               <Button
-                className="bg-blue-800 hover:bg-blue-900"
+                className="bg-primary hover:bg-primary/90"
                 disabled={changePw.isPending}
                 data-testid="change-password-submit-button"
                 onClick={() => {

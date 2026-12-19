@@ -161,7 +161,7 @@ export default function AddLead() {
         )}
         <div className="flex justify-end gap-3">
           <Button type="button" variant="outline" onClick={() => navigate(-1)} data-testid="add-lead-cancel-button">Cancel</Button>
-          <Button type="submit" disabled={mutation.isPending} className="bg-blue-800 hover:bg-blue-900 px-6" data-testid="add-lead-submit-button">
+          <Button type="submit" disabled={mutation.isPending} className="bg-primary hover:bg-primary/90 px-6" data-testid="add-lead-submit-button">
             {mutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save lead
           </Button>
         </div>

@@ -67,7 +67,7 @@ export function LeadsBrowser({ embedded = false, title, subtitle }: { embedded?:
             <>
               <ExportButtons params={{ rtype: "leads_detailed", zone_id: f.zone_id, institution_id: f.institution_id }} testid="leads-export" />
               {me.role === "pro" && (
-                <Button onClick={() => navigate("/pro/leads/new")} className="bg-blue-800 hover:bg-blue-900" data-testid="leads-add-lead-button">
+                <Button onClick={() => navigate("/pro/leads/new")} className="bg-primary hover:bg-primary/90" data-testid="leads-add-lead-button">
                   <Plus className="size-4" /> Add New Lead
                 </Button>
               )}
@@ -76,7 +76,7 @@ export function LeadsBrowser({ embedded = false, title, subtitle }: { embedded?:
         />
       )}
 
-      <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]" data-testid="leads-filter-bar">
+      <div className="bg-card border border-slate-200 rounded-xl p-3 sm:p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]" data-testid="leads-filter-bar">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.6fr_1fr_1fr_1fr_auto] gap-3">
           <form
             onSubmit={(e) => {
