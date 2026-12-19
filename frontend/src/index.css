@@ -67,7 +67,7 @@
 }
 
 /* ==========================================================================
-   AdmitPulse palette. Light values in :root, dark in .dark.
+   leadZ palette. Light values in :root, dark in .dark.
    The slate / blue / status-hue scales below are remapped to the palette so every
    existing `text-slate-500`, `bg-blue-50`, ... class follows the theme without edits.
    ========================================================================== */

@@ -120,7 +120,7 @@ export default defineConfig(async () => {
       // absolute backend URL. Target is the FastAPI dev server (supervisor: backend).
       proxy: {
         "/api": {
-          target: "http://localhost:5000", // must match backend/.env PORT
+          target: process.env.API_PROXY_TARGET || "http://localhost:5000", // must match backend/.env PORT
           changeOrigin: true,
         },
       },

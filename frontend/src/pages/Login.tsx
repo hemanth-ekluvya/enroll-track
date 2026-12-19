@@ -32,7 +32,7 @@ export function AuthBrand({ orgName }: { orgName?: string }) {
       <img src="/logo.svg" alt="" className="size-11 rounded-xl shadow-lg shadow-blue-900/30" />
       <div>
         <p className="font-heading font-extrabold text-slate-900 text-lg leading-tight" data-testid="brand-name">
-          Admit<span className="text-blue-700">Pulse</span>
+          lead<span className="text-blue-700">Z</span>
         </p>
         <p className="text-xs text-slate-500 leading-tight">{orgName ?? "Educare Group of Institutions"}</p>
       </div>
@@ -87,11 +87,11 @@ export default function Login() {
         <div className="absolute inset-0 bg-gradient-to-br from-[#0B1B3F]/95 via-[#1D3FAE]/85 to-[#0B1B3F]/80" />
         <div className="relative z-10 h-full flex flex-col justify-between p-12 text-white">
           <div className="flex items-center gap-3">
-            <img src="/logo.svg" alt="AdmitPulse" className="size-11 rounded-xl ring-1 ring-white/20" />
+            <img src="/logo.svg" alt="leadZ" className="size-11 rounded-xl ring-1 ring-white/20" />
             <p className="font-heading font-bold text-lg">{org?.org_name ?? "Educare Group of Institutions"}</p>
           </div>
           <div className="max-w-lg">
-            <p className="text-amber-500 text-sm font-semibold tracking-[0.18em] uppercase">AdmitPulse · Admissions CRM</p>
+            <p className="text-amber-500 text-sm font-semibold tracking-[0.18em] uppercase">leadZ · Admissions CRM</p>
             <h1 className="mt-3 text-4xl xl:text-5xl font-extrabold leading-[1.1] tracking-tight">
               Every enquiry, every follow-up, every admission — in one place.
             </h1>

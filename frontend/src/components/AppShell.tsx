@@ -101,11 +101,11 @@ const NAV: Record<Role, NavItem[]> = {
 function Brand({ collapsed }: { collapsed?: boolean }) {
   return (
     <div className="flex items-center gap-3 px-4 h-16 border-b border-sidebar-border shrink-0">
-      <img src="/logo.svg" alt="AdmitPulse" className="size-9 rounded-lg shrink-0 shadow-md shadow-black/30" />
+      <img src="/logo.svg" alt="leadZ" className="size-9 rounded-lg shrink-0 shadow-md shadow-black/30" />
       {!collapsed && (
         <div className="min-w-0">
           <p className="font-heading font-extrabold text-white leading-tight tracking-tight">
-            Admit<span className="text-amber-500">Pulse</span>
+            lead<span className="text-amber-500">Z</span>
           </p>
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-label leading-tight mt-0.5">Admissions CRM</p>
         </div>
