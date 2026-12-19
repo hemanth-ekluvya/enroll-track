@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Deploy LeadZ on an Ubuntu EC2 host. Safe to re-run: first run installs, later runs update.
-#   On the server:  bash deploy.sh
+#   On the server:  cd /var/www/enroll-track && ./deploy.sh
 #   From your PC:   ssh -i key.pem ubuntu@3.7.123.101 'bash -s' < deploy.sh
 set -euo pipefail
+# Wrapped in { } so bash reads the whole file first: git reset below may rewrite this script.
+{
 
 REPO="${REPO:-https://github.com/hemanth-ekluvya/enroll-track.git}"
 BRANCH="${BRANCH:-main}"
-DIR="$HOME/enroll-track"
+# Run from inside a checkout -> deploy that checkout; piped over ssh -> /var/www/enroll-track.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" && pwd)"
+if [ -d "$HERE/.git" ]; then DIR="$HERE"; else DIR="${DIR:-/var/www/enroll-track}"; fi
 PUBLIC_IP="3.7.123.101"
 DOMAIN="leadz.sreducationalacademy.com"   # DNS A record must point to PUBLIC_IP
 
@@ -33,12 +37,13 @@ if [ -d "$DIR/.git" ]; then
   git -C "$DIR" reset --hard "origin/$BRANCH"
 else
   echo ">> Cloning $REPO"
+  sudo mkdir -p "$DIR" && sudo chown "$USER" "$DIR"
   git clone -b "$BRANCH" "$REPO" "$DIR"
 fi
 cd "$DIR"
 
 # backend/.env holds the Atlas URI and JWT secret; it is not in git, so copy it up once:
-#   scp -i key.pem backend/.env ubuntu@3.7.123.101:~/enroll-track/backend/.env
+#   scp -i key.pem backend/.env ubuntu@3.7.123.101:/var/www/enroll-track/backend/.env
 if [ ! -f backend/.env ]; then
   echo "!! Missing $DIR/backend/.env — copy it from your PC with scp (see comment above), then re-run." >&2
   exit 1
@@ -63,3 +68,4 @@ for _ in $(seq 1 40); do
 done
 echo "!! App did not respond. Check: sudo docker compose logs" >&2
 exit 1
+}
